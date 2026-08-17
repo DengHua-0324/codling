@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster - 英文打字练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #1f2b45;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-blue: #4A90E2;
+            --accent-green: #7ED321;
+            --accent-red: #D0021B;
+            --accent-orange: #F5A623;
+            --accent-purple: #9B59B6;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background: var(--bg-secondary);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5px 15px;
+            background: var(--bg-card);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-blue);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* 新手引导 */
+        .onboarding-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .onboarding-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .onboarding-card h2 {
+            color: var(--accent-blue);
+            margin-bottom: 20px;
+        }
+
+        .onboarding-card p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .onboarding-steps {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+        }
+
+        .step-dot.active {
+            background: var(--accent-blue);
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            margin-left: 10px;
+        }
+
+        /* 课程选择 */
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .course-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .course-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-5px);
+        }
+
+        .course-card.active {
+            border-color: var(--accent-green);
+            background: linear-gradient(135deg, rgba(126, 211, 33, 0.1), rgba(74, 144, 226, 0.1));
+        }
+
+        .course-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .course-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .course-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .course-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .course-progress {
+            margin-top: 10px;
+            height: 4px;
+            background: var(--bg-secondary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .course-progress-bar {
+            height: 100%;
+            background: var(--accent-green);
+            transition: width 0.3s;
+        }
+
+        /* 练习区域 */
+        .practice-area {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .text-display {
+            font-size: 24px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            min-height: 100px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .text-display .correct {
+            color: var(--accent-green);
+        }
+
+        .text-display .wrong {
+            color: var(--accent-red);
+            text-decoration: underline;
+        }
+
+        .text-display .current {
+            background: var(--accent-blue);
+            color: white;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .text-display .pending {
+            color: var(--text-secondary);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .typing-input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-size: 20px;
+            color: var(--text-primary);
+            font-family: 'Consolas', 'Monaco', monospace;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .typing-input:focus {
+            border-color: var(--accent-green);
+        }
+
+        .typing-input:disabled {
+            opacity: 0.5;
+        }
+
+        /* 虚拟键盘 */
+        .keyboard {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .key {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .key.finger-index { border-bottom: 3px solid var(--accent-green); }
+        .key.finger-middle { border-bottom: 3px solid var(--accent-blue); }
+        .key.finger-ring { border-bottom: 3px solid var(--accent-orange); }
+        .key.finger-pinky { border-bottom: 3px solid var(--accent-red); }
+
+        .key.active {
+            background: var(--accent-blue);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(74, 144, 226, 0.5);
+        }
+
+        .key.correct {
+            background: var(--accent-green);
+            animation: keyCorrect 0.3s;
+        }
+
+        .key.wrong {
+            background: var(--accent-red);
+            animation: keyWrong 0.3s;
+        }
+
+        @keyframes keyCorrect {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes keyWrong {
+            0%, 50%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .key.space {
+            width: 300px;
+        }
+
+        .key.backspace {
+            width: 80px;
+        }
+
+        /* 统计面板 */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stats-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stats-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .stats-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .stats-label {
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* 成就系统 */
+        .achievements-section {
+            margin-bottom: 30px;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .achievement-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .achievement-card.unlocked {
+            background: linear-gradient(135deg, rgba(126, 211, 33, 0.2), rgba(74, 144, 226, 0.2));
+            border: 1px solid var(--accent-green);
+        }
+
+        .achievement-card.locked {
+            opacity: 0.4;
+            filter: grayscale(100%);
+        }
+
+        .achievement-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .achievement-name {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .achievement-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* 每日挑战 */
+        .daily-challenge {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .challenge-info h3 {
+            margin-bottom: 10px;
+        }
+
+        .challenge-info p {
+            opacity: 0.9;
+        }
+
+        .challenge-reward {
+            text-align: center;
+        }
+
+        .challenge-reward .reward-icon {
+            font-size: 40px;
+        }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            animation: modalIn 0.3s;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal h2 {
+            color: var(--accent-green);
+            margin-bottom: 15px;
+        }
+
+        .modal .result-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .result-stat .label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 指法颜色图例 */
+        .finger-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .stats-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .daily-challenge {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .key {
+                width: 35px;
+                height: 35px;
+                font-size: 12px;
+            }
+
+            .key.space {
+                width: 180px;
+            }
+
+            .key.backspace {
+                width: 60px;
+            }
+        }
+
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 新手引导 -->
+    <div class="onboarding-overlay" id="onboarding">
+        <div class="onboarding-card">
+            <h2>🎉 欢迎来到 TypeMaster</h2>
+            <p>专为大学新生设计的英文打字练习工具，帮助你掌握正确的指法，提升打字速度！</p>
+            <div class="onboarding-steps">
+                <div class="step-dot active"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+            <p id="onboarding-text">第1步：选择适合你的练习课程，从基础键位开始</p>
+            <button class="btn" onclick="nextOnboarding()">下一步</button>
+            <button class="btn btn-secondary" onclick="skipOnboarding()">跳过</button>
+        </div>
+    </div>
+
+    <!-- 完成模态框 -->
+    <div class="modal-overlay" id="completionModal">
+        <div class="modal">
+            <h2>🎊 练习完成！</h2>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="value" id="finalWPM">0</div>
+                    <div class="label">速度 (WPM)</div>
+                </div>
+                <div class="result-stat">
+                    <div class="value" id="finalAccuracy">0%</div>
+                    <div class="label">准确率</div>
+                </div>
+                <div class="result-stat">
+                    <div class="value" id="finalTime">0s</div>
+                    <div class="label">用时</div>
+                </div>
+            </div>
+            <div id="achievementUnlocked" class="hidden">
+                <p style="color: var(--accent-green); margin-bottom: 15px;">🏆 解锁新成就！</p>
+                <p id="achievementName" style="font-weight: bold;"></p>
+            </div>
+            <button class="btn" onclick="closeModal()">继续练习</button>
+        </div>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon">⌨️</div>
+            <span>TypeMaster</span>
+        </div>
+        <div class="nav-stats">
+            <div class="stat-item">
+                <span class="stat-value" id="todayWPM">0</span>
+                <span class="stat-label">今日最高WPM</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="totalPractice">0</span>
+                <span class="stat-label">累计练习(分钟)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="streakDays">0</span>
+                <span class="stat-label">连续天数</span>
+            </div>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+    </nav>
+
+    <div class="container">
+        <!-- 每日挑战 -->
+        <div class="daily-challenge fade-in">
+            <div class="challenge-info">
+                <h3>📅 每日挑战</h3>
+                <p>完成今日挑战，获得双倍经验值！</p>
+                <p style="margin-top: 10px;">目标：准确率达到 95% 以上</p>
+            </div>
+            <div class="challenge-reward">
+                <div class="reward-icon">🎁</div>
+                <span>+50 XP</span>
+            </div>
+        </div>
+
+        <!-- 课程选择 -->
+        <div class="section-title">📚 选择课程</div>
+        <div class="courses-grid" id="coursesGrid">
+            <!-- 课程卡片将通过JS生成 -->
+        </div>
+
+        <!-- 练习区域 -->
+        <div class="practice-area">
+            <div class="section-title">🔤 开始练习</div>
+            <div class="text-display" id="textDisplay">
+                <span class="pending">选择一个课程开始练习...</span>
+            </div>
+            <div class="input-area">
+                <input type="text" class="typing-input" id="typingInput" 
+                       placeholder="在这里输入..." disabled
+                       autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <button class="btn" id="startBtn" onclick="startPractice()">开始</button>
+                <button class="btn btn-secondary" id="resetBtn" onclick="resetPractice()" style="display:none;">重置</button>
+            </div>
+        </div>
+
+        <!-- 实时统计 -->
+        <div class="stats-panel">
+            <div class="stats-card">
+                <div class="stats-icon">⚡</div>
+                <div class="stats-value" id="currentWPM">0</div>
+                <div class="stats-label">当前速度 (WPM)</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon">🎯</div>
+                <div class="stats-value" id="currentAccuracy">100%</div>
+                <div class="stats-label">准确率</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon">⏱️</div>
+                <div class="stats-value" id="currentTime">0s</div>
+                <div class="stats-label">用时</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-icon">📝</div>
+                <div class="stats-value" id="currentProgress">0%</div>
+                <div class="stats-label">完成度</div>
+            </div>
+        </div>
+
+        <!-- 指法颜色图例 -->
+        <div class="finger-legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--accent-green);"></div>
+                <span>食指</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--accent-blue);"></div>
+                <span>中指</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--accent-orange);"></div>
+                <span>无名指</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--accent-red);"></div>
+                <span>小指</span>
+            </div>
+        </div>
+
+        <!-- 虚拟键盘 -->
+        <div class="keyboard" id="keyboard">
+            <div class="keyboard-row">
+                <div class="key finger-pinky" data-key="`">`</div>
+                <div class="key finger-pinky" data-key="1">1</div>
+                <div class="key finger-ring" data-key="2">2</div>
+                <div class="key finger-middle" data-key="3">3</div>
+                <div class="key finger-index" data-key="4">4</div>
+                <div class="key finger-index" data-key="5">5</div>
+                <div class="key finger-index" data-key="6">6</div>
+                <div class="key finger-index" data-key="7">7</div>
+                <div class="key finger-middle" data-key="8">8</div>
+                <div class="key finger-ring" data-key="9">9</div>
+                <div class="key finger-pinky" data-key="0">0</div>
+                <div class="key finger-pinky" data-key="-">-</div>
+                <div class="key finger-pinky" data-key="=">=</div>
+                <div class="key finger-pinky backspace" data-key="Backspace">⌫</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key finger-pinky" data-key="Tab" style="width: 70px;">Tab</div>
+                <div class="key finger-pinky" data-key="q">Q</div>
+                <div class="key finger-ring" data-key="w">W</div>
+                <div class="key finger-middle" data-key="e">E</div>
+                <div class="key finger-index" data-key="r">R</div>
+                <div class="key finger-index" data-key="t">T</div>
+                <div class="key finger-index" data-key="y">Y</div>
+                <div class="key finger-index" data-key="u">U</div>
+                <div class="key finger-middle" data-key="i">I</div>
+                <div class="key finger-ring" data-key="o">O</div>
+                <div class="key finger-pinky" data-key="p">P</div>
+                <div class="key finger-pinky" data-key="[">[</div>
+                <div class="key finger-pinky" data-key="]">]</div>
+                <div class="key finger-pinky" data-key="\" style="width: 60px;">\</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key finger-pinky" data-key="CapsLock" style="width: 85px;">Caps</div>
+                <div class="key finger-pinky" data-key="a">A</div>
+                <div class="key finger-ring" data-key="s">S</div>
+                <div class="key finger-middle" data-key="d">D</div>
+                <div class="key finger-index" data-key="f">F</div>
+                <div class="key finger-index" data-key="g">G</div>
+                <div class="key finger-index" data-key="h">H</div>
+                <div class="key finger-index" data-key="j">J</div>
+                <div class="key finger-middle" data-key="k">K</div>
+                <div class="key finger-ring" data-key="l">L</div>
+                <div class="key finger-pinky" data-key=";">;</div>
+                <div class="key finger-pinky" data-key="'">'</div>
+                <div class="key finger-pinky" data-key="Enter" style="width: 95px;">Enter</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key finger-pinky" data-key="Shift" style="width: 110px;">Shift</div>
+                <div class="key finger-pinky" data-key="z">Z</div>
+                <div class="key finger-ring" data-key="x">X</div>
+                <div class="key finger-middle" data-key="c">C</div>
+                <div class="key finger-index" data-key="v">V</div>
+                <div class="key finger-index" data-key="b">B</div>
+                <div class="key finger-index" data-key="n">N</div>
+                <div class="key finger-index" data-key="m">M</div>
+                <div class="key finger-middle" data-key=",">,</div>
+                <div class="key finger-ring" data-key=".">.</div>
+                <div class="key finger-pinky" data-key="/">/</div>
+                <div class="key finger-pinky" data-key="Shift" style="width: 110px;">Shift</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key finger-pinky" data-key="Control" style="width: 60px;">Ctrl</div>
+                <div class="key finger-pinky" data-key="Alt" style="width: 60px;">Alt</div>
+                <div class="key finger-index space" data-key=" ">Space</div>
+                <div class="key finger-pinky" data-key="Alt" style="width: 60px;">Alt</div>
+                <div class="key finger-pinky" data-key="Control" style="width: 60px;">Ctrl</div>
+            </div>
+        </div>
+
+        <!-- 成就系统 -->
+        <div class="achievements-section">
+            <div class="section-title">🏆 成就</div>
+            <div class="achievements-grid" id="achievementsGrid">
+                <!-- 成就卡片将通过JS生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 课程数据
+        const courses = [
+            {
+                id: 1,
+                name: '基础键位',
+                icon: '🎯',
+                desc: 'ASDF JKL; 基础指法',
+                unlocked: true,
+                progress: 0,
+                text: 'asdf jkl; asdf jkl; asdf jkl; asdf jkl; asdf jkl;'
+            },
+            {
+                id: 2,
+                name: '上排字母',
+                icon: '⬆️',
+                desc: 'QWERTYUIOP 练习',
+                unlocked: true,
+                progress: 0,
+                text: 'qwerty uiop qwerty uiop qwerty uiop qwerty uiop'
+            },
+            {
+                id: 3,
+                name: '下排字母',
+                icon: '⬇️',
+                desc: 'ZXCVBNM 练习',
+                unlocked: true,
+                progress: 0,
+                text: 'zxcvbnm zxcvbnm zxcvbnm zxcvbnm zxcvbnm zxcvbnm'
+            },
+            {
+                id: 4,
+                name: '数字键',
+                icon: '🔢',
+                desc: '1234567890 练习',
+                unlocked: true,
+                progress: 0,
+                text: '1234567890 1234567890 1234567890 1234567890'
+            },
+            {
+                id: 5,
+                name: '常用单词',
+                icon: '📝',
+                desc: 'the, and, have 等',
+                unlocked: true,
+                progress: 0,
+                text: 'the and have that this with from they been said each which their will one all would there their what about'
+            },
+            {
+                id: 6,
+                name: '句子练习',
+                icon: '📄',
+                desc: '完整句子输入',
+                unlocked: true,
+                progress: 0,
+                text: 'the quick brown fox jumps over the lazy dog Pack my box with five dozen liquor jugs'
+            },
+            {
+                id: 7,
+                name: '段落挑战',
+                icon: '📚',
+                desc: '长文本输入训练',
+                unlocked: true,
+                progress: 0,
+                text: 'Success is not final failure is not fatal it is the courage to continue that counts. The only way to do great work is to love what you do.'
+            },
+            {
+                id: 8,
+                name: '速度挑战',
+                icon: '🚀',
+                desc: '限时速度测试',
+                unlocked: true,
+                progress: 0,
+                text: 'type quickly and accurately to achieve the highest score possible practice makes perfect'
+            }
+        ];
+
+        // 成就数据
+        const achievements = [
+            { id: 1, name: '初学者', icon: '🌱', desc: '完成第一次练习', unlocked: false, condition: 'firstPractice' },
+            { id: 2, name: '速度新星', icon: '⭐', desc: '达到 30 WPM', unlocked: false, condition: 'wpm30' },
+            { id: 3, name: '准确大师', icon: '🎯', desc: '准确率达到 98%', unlocked: false, condition: 'accuracy98' },
+            { id: 4, name: '连续3天', icon: '🔥', desc: '连续练习3天', unlocked: false, condition: 'streak3' },
+            { id: 5, name: '速度之星', icon: '💫', desc: '达到 50 WPM', unlocked: false, condition: 'wpm50' },
+            { id: 6, name: '完美主义者', icon: '💎', desc: '连续10次准确率100%', unlocked: false, condition: 'perfect10' },
+            { id: 7, name: '键盘侠', icon: '🦸', desc: '累计练习100分钟', unlocked: false, condition: 'practice100' },
+            { id: 8, name: '打字大师', icon: '👑', desc: '达到 80 WPM', unlocked: false, condition: 'wpm80' }
+        ];
+
+        // 状态变量
+        let currentCourse = null;
+        let targetText = '';
+        let currentIndex = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let isPracticing = false;
+        let perfectStreak = 0;
+
+        // 指法映射
+        const fingerMap = {
+            'a': 'index', 's': 'ring', 'd': 'middle', 'f': 'index',
+            'j': 'index', 'k': 'middle', 'l': 'ring', ';': 'pinky',
+            'q': 'pinky', 'w': 'ring', 'e': 'middle', 'r': 'index',
+            't': 'index', 'y': 'index', 'u': 'index', 'i': 'middle',
+            'o': 'ring', 'p': 'pinky',
+            'z': 'pinky', 'x': 'ring', 'c': 'middle', 'v': 'index',
+            'b': 'index', 'n': 'index', 'm': 'index', ',': 'middle',
+            '.': 'ring', '/': 'pinky'
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderCourses();
+            renderAchievements();
+            updateNavbarStats();
+            setupEventListeners();
+            checkOnboarding();
+        });
+
+        // 从本地存储加载数据
+        function loadFromStorage() {
+            const saved = localStorage.getItem('typemaster_data');
+            if (saved) {
+                const data = JSON.parse(saved);
+                if (data.courses) {
+                    data.courses.forEach(saved => {
+                        const course = courses.find(c => c.id === saved.id);
+                        if (course) {
+                            course.progress = saved.progress;
+                            course.unlocked = saved.unlocked;
+                        }
+                    });
+                }
+                if (data.achievements) {
+                    data.achievements.forEach(saved => {
+                        const achievement = achievements.find(a => a.id === saved.id);
+                        if (achievement) {
+                            achievement.unlocked = saved.unlocked;
+                        }
+                    });
+                }
+                if (data.stats) {
+                    document.getElementById('todayWPM').textContent = data.stats.todayWPM || 0;
+                    document.getElementById('totalPractice').textContent = data.stats.totalPractice || 0;
+                    document.getElementById('streakDays').textContent = data.stats.streakDays || 0;
+                }
+            }
+        }
+
+        // 保存到本地存储
+        function saveToStorage() {
+            const data = {
+                courses: courses.map(c => ({ id: c.id, progress: c.progress, unlocked: c.unlocked })),
+                achievements: achievements.map(a => ({ id: a.id, unlocked: a.unlocked })),
+                stats: {
+                    todayWPM: document.getElementById('todayWPM').textContent,
+                    totalPractice: document.getElementById('totalPractice').textContent,
+                    streakDays: document.getElementById('streakDays').textContent
+                }
+            };
+            localStorage.setItem('typemaster_data', JSON.stringify(data));
+        }
+
+        // 渲染课程
+        function renderCourses() {
+            const grid = document.getElementById('coursesGrid');
+            grid.innerHTML = courses.map(course => `
+                <div class="course-card ${course.unlocked ? '' : 'locked'} ${currentCourse?.id === course.id ? 'active' : ''}"
+                     onclick="${course.unlocked ? `selectCourse(${course.id})` : ''}">
+                    <div class="course-icon">${course.icon}</div>
+                    <div class="course-name">${course.name}</div>
+                    <div class="course-desc">${course.desc}</div>
+                    <div class="course-progress">
+                        <div class="course-progress-bar" style="width: ${course.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染成就
+        function renderAchievements() {
+            const grid = document.getElementById('achievementsGrid');
+            grid.innerHTML = achievements.map(achievement => `
+                <div class="achievement-card ${achievement.unlocked ? 'unlocked' : 'locked'}">
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <div class="achievement-name">${achievement.name}</div>
+                    <div class="achievement-desc">${achievement.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        // 选择课程
+        function selectCourse(id) {
+            currentCourse = courses.find(c => c.id === id);
+            targetText = currentCourse.text;
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            renderCourses();
+            updateTextDisplay();
+            document.getElementById('typingInput').disabled = false;
+            document.getElementById('typingInput').value = '';
+            document.getElementById('typingInput').focus();
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'inline-block';
+        }
+
+        // 更新文本显示
+        function updateTextDisplay() {
+            const display = document.getElementById('textDisplay');
+            let html = '';
+            for (let i = 0; i < targetText.length; i++) {
+                if (i < currentIndex) {
+                    html += `<span class="correct">${targetText[i]}</span>`;
+                } else if (i === currentIndex) {
+                    html += `<span class="current">${targetText[i]}</span>`;
+                    highlightKey(targetText[i]);
+                } else {
+                    html += `<span class="pending">${targetText[i]}</span>`;
+                }
+            }
+            display.innerHTML = html;
+        }
+
+        // 高亮按键
+        function highlightKey(char) {
+            document.querySelectorAll('.key').forEach(key => {
+                key.classList.remove('active');
+            });
+            const keyElement = document.querySelector(`.key[data-key="${char.toLowerCase()}"]`);
+            if (keyElement) {
+                keyElement.classList.add('active');
+            }
+        }
+
+        // 开始练习
+        function startPractice() {
+            if (!currentCourse) {
+                alert('请先选择一个课程！');
+                return;
+            }
+            isPracticing = true;
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 100);
+            document.getElementById('typingInput').focus();
+        }
+
+        // 重置练习
+        function resetPractice() {
+            stopPractice();
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            startTime = null;
+            document.getElementById('typingInput').value = '';
+            document.getElementById('typingInput').disabled = true;
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('currentTime').textContent = '0s';
+            document.getElementById('currentWPM').textContent = '0';
+            document.getElementById('currentAccuracy').textContent = '100%';
+            document.getElementById('currentProgress').textContent = '0%';
+            if (currentCourse) {
+                updateTextDisplay();
+            } else {
+                document.getElementById('textDisplay').innerHTML = '<span class="pending">选择一个课程开始练习...</span>';
+            }
+        }
+
+        // 停止练习
+        function stopPractice() {
+            isPracticing = false;
+            clearInterval(timerInterval);
+        }
+
+        // 更新计时器
+        function updateTimer() {
+            if (!startTime) return;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('currentTime').textContent = elapsed + 's';
+        }
+
+        // 更新统计
+        function updateStats() {
+            const total = correctCount + wrongCount;
+            const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 100;
+            const elapsed = startTime ? (Date.now() - startTime) / 1000 / 60 : 0;
+            const wpm = elapsed > 0 ? Math.round((correctCount / 5) / elapsed) : 0;
+            const progress = targetText.length > 0 ? Math.round((currentIndex / targetText.length) * 100) : 0;
+
+            document.getElementById('currentWPM').textContent = wpm;
+            document.getElementById('currentAccuracy').textContent = accuracy + '%';
+            document.getElementById('currentProgress').textContent = progress + '%';
+        }
+
+        // 设置事件监听
+        function setupEventListeners() {
+            const input = document.getElementById('typingInput');
+            input.addEventListener('input', handleInput);
+            input.addEventListener('keydown', handleKeyDown);
+        }
+
+        // 处理输入
+        function handleInput(e) {
+            if (!isPracticing) {
+                startPractice();
+            }
+            
+            const inputValue = e.target.value;
+            const expectedChar = targetText[currentIndex];
+            const typedChar = inputValue[inputValue.length - 1];
+
+            if (typedChar === expectedChar) {
+                correctCount++;
+                currentIndex++;
+                highlightKeyCorrect(expectedChar);
+            } else {
+                wrongCount++;
+                highlightKeyWrong(expectedChar);
+            }
+
+            // 清空输入框
+            e.target.value = '';
+
+            updateTextDisplay();
+            updateStats();
+
+            // 检查是否完成
+            if (currentIndex >= targetText.length) {
+                completePractice();
+            }
+        }
+
+        // 处理特殊按键
+        function handleKeyDown(e) {
+            if (e.key === 'Escape') {
+                resetPractice();
+            }
+        }
+
+        // 高亮正确的按键
+        function highlightKeyCorrect(char) {
+            const keyElement = document.querySelector(`.key[data-key="${char.toLowerCase()}"]`);
+            if (keyElement) {
+                keyElement.classList.add('correct');
+                setTimeout(() => keyElement.classList.remove('correct'), 300);
+            }
+        }
+
+        // 高亮错误的按键
+        function highlightKeyWrong(char) {
+            const keyElement = document.querySelector(`.key[data-key="${char.toLowerCase()}"]`);
+            if (keyElement) {
+                keyElement.classList.add('wrong');
+                setTimeout(() => keyElement.classList.remove('wrong'), 300);
+            }
+            // 震动反馈
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        // 完成练习
+        function completePractice() {
+            stopPractice();
+            
+            const elapsed = (Date.now() - startTime) / 1000;
+            const minutes = elapsed / 60;
+            const wpm = Math.round((correctCount / 5) / minutes);
+            const accuracy = Math.round((correctCount / (correctCount + wrongCount)) * 100);
+
+            // 更新最高WPM
+            const currentBest = parseInt(document.getElementById('todayWPM').textContent) || 0;
+            if (wpm > currentBest) {
+                document.getElementById('todayWPM').textContent = wpm;
+            }
+
+            // 更新累计练习时间
+            const totalPractice = parseInt(document.getElementById('totalPractice').textContent) || 0;
+            document.getElementById('totalPractice').textContent = totalPractice + Math.round(elapsed / 60);
+
+            // 更新课程进度
+            currentCourse.progress = 100;
+
+            // 检查成就
+            checkAchievements(wpm, accuracy);
+
+            // 显示完成模态框
+            document.getElementById('finalWPM').textContent = wpm;
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            document.getElementById('finalTime').textContent = Math.round(elapsed) + 's';
+            document.getElementById('completionModal').classList.add('show');
+
+            saveToStorage();
+            renderCourses();
+            renderAchievements();
+        }
+
+        // 检查成就
+        function checkAchievements(wpm, accuracy) {
+            let newAchievement = null;
+
+            // 初学者
+            if (!achievements[0].unlocked) {
+                achievements[0].unlocked = true;
+                newAchievement = achievements[0];
+            }
+
+            // 速度新星 30 WPM
+            if (wpm >= 30 && !achievements[1].unlocked) {
+                achievements[1].unlocked = true;
+                newAchievement = achievements[1];
+            }
+
+            // 准确大师 98%
+            if (accuracy >= 98 && !achievements[2].unlocked) {
+                achievements[2].unlocked = true;
+                newAchievement = achievements[2];
+            }
+
+            // 速度之星 50 WPM
+            if (wpm >= 50 && !achievements[4].unlocked) {
+                achievements[4].unlocked = true;
+                newAchievement = achievements[4];
+            }
+
+            // 打字大师 80 WPM
+            if (wpm >= 80 && !achievements[7].unlocked) {
+                achievements[7].unlocked = true;
+                newAchievement = achievements[7];
+            }
+
+            // 完美主义者
+            if (accuracy === 100) {
+                perfectStreak++;
+                if (perfectStreak >= 10 && !achievements[5].unlocked) {
+                    achievements[5].unlocked = true;
+                    newAchievement = achievements[5];
+                }
+            } else {
+                perfectStreak = 0;
+            }
+
+            // 显示新成就
+            if (newAchievement) {
+                document.getElementById('achievementUnlocked').classList.remove('hidden');
+                document.getElementById('achievementName').textContent = newAchievement.icon + ' ' + newAchievement.name;
+            } else {
+                document.getElementById('achievementUnlocked').classList.add('hidden');
+            }
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('completionModal').classList.remove('show');
+            resetPractice();
+        }
+
+        // 更新导航栏统计
+        function updateNavbarStats() {
+            // 从存储中加载统计
+        }
+
+        // 切换主题
+        function toggleTheme() {
+            const root = document.documentElement;
+            const btn = document.querySelector('.theme-toggle');
+            
+            if (root.style.getPropertyValue('--bg-primary') === '#f5f5f5') {
+                root.style.setProperty('--bg-primary', '#1a1a2e');
+                root.style.setProperty('--bg-secondary', '#16213e');
+                root.style.setProperty('--bg-card', '#1f2b45');
+                root.style.setProperty('--text-primary', '#ffffff');
+                root.style.setProperty('--text-secondary', '#a0a0a0');
+                btn.textContent = '🌙';
+            } else {
+                root.style.setProperty('--bg-primary', '#f5f5f5');
+                root.style.setProperty('--bg-secondary', '#ffffff');
+                root.style.setProperty('--bg-card', '#ffffff');
+                root.style.setProperty('--text-primary', '#333333');
+                root.style.setProperty('--text-secondary', '#666666');
+                btn.textContent = '☀️';
+            }
+        }
+
+        // 新手引导
+        function checkOnboarding() {
+            const hasOnboarded = localStorage.getItem('typemaster_onboarded');
+            if (hasOnboarded) {
+                document.getElementById('onboarding').classList.add('hidden');
+            }
+        }
+
+        let onboardingStep = 1;
+        function nextOnboarding() {
+            onboardingStep++;
+            const dots = document.querySelectorAll('.step-dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === onboardingStep - 1);
+            });
+
+            const texts = [
+                '第1步：选择适合你的练习课程，从基础键位开始',
+                '第2步：按照高亮提示按下对应按键，注意使用正确的手指',
+                '第3步：查看实时统计，追踪你的进步！'
+            ];
+
+            document.getElementById('onboarding-text').textContent = texts[onboardingStep - 1] || texts[2];
+
+            if (onboardingStep > 3) {
+                skipOnboarding();
+            }
+        }
+
+        function skipOnboarding() {
+            document.getElementById('onboarding').classList.add('hidden');
+            localStorage.setItem('typemaster_onboarded', 'true');
+        }
+
+        // 键盘物理按键事件
+        document.addEventListener('keydown', (e) => {
+            const keyElement = document.querySelector(`.key[data-key="${e.key}"]`);
+            if (keyElement) {
+                keyElement.classList.add('active');
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            const keyElement = document.querySelector(`.key[data-key="${e.key}"]`);
+            if (keyElement) {
+                keyElement.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
